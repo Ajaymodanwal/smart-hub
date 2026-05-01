@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Smart Hub</title>
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#121212">
+    <style>
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body {
+            font-family: 'Segoe UI', sans-serif; background-color: #121212;
+            color: #ffffff; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: center;
+        }
+        header {
+            width: 100%; padding: 20px; background-color: #1e1e1e; text-align: center; margin-bottom: 20px;
+        }
+        h2 { margin: 0; color: #4CAF50; }
+        .grid-container {
+            display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; width: 100%; max-width: 500px; padding: 0 20px;
+        }
+        .device-card {
+            background-color: #1e1e1e; border-radius: 16px; padding: 25px 15px; text-align: center;
+        }
+        .toggle-btn {
+            background-color: #333; color: #aaa; border: none; padding: 12px 0; width: 80%; border-radius: 30px; font-weight: bold; margin-top: 10px;
+        }
+        .toggle-btn.active { background-color: #4CAF50; color: white; }
+        #installBanner {
+            display: none; width: 100%; background-color: #2196F3; color: white; text-align: center; padding: 15px; position: fixed; bottom: 0;
+        }
+        #installBtn { background-color: white; color: #2196F3; border: none; padding: 8px 16px; margin-left: 10px; border-radius: 20px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <header><h2>Control Hub</h2></header>
+    <div class="grid-container">
+        <div class="device-card"><h4>Samsung Washer</h4><button class="toggle-btn" onclick="toggleDevice(this)">OFF</button></div>
+        <div class="device-card"><h4>Atomberg Fan</h4><button class="toggle-btn" onclick="toggleDevice(this)">OFF</button></div>
+        <div class="device-card"><h4>Redmi TV</h4><button class="toggle-btn" onclick="toggleDevice(this)">OFF</button></div>
+        <div class="device-card"><h4>Mi TV</h4><button class="toggle-btn" onclick="toggleDevice(this)">OFF</button></div>
+        <div class="device-card"><h4>Realme TV</h4><button class="toggle-btn" onclick="toggleDevice(this)">OFF</button></div>
+        <div class="device-card"><h4>Panasonic AC</h4><button class="toggle-btn" onclick="toggleDevice(this)">OFF</button></div>
+    </div>
+    <div id="installBanner">Install this App on your Home Screen <button id="installBtn">Install</button></div>
+    <script>
+        function toggleDevice(btn) {
+            btn.classList.toggle('active');
+            btn.innerText = btn.classList.contains('active') ? 'ON' : 'OFF';
+        }
+        if ('serviceWorker' in navigator) { window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js'); }); }
+        let deferredPrompt; const installBanner = document.getElementById('installBanner'); const installBtn = document.getElementById('installBtn');
+        window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredPrompt = e; installBanner.style.display = 'block'; });
+        installBtn.addEventListener('click', async () => { if (deferredPrompt !== null) { deferredPrompt.prompt(); await deferredPrompt.userChoice; installBanner.style.display = 'none'; deferredPrompt = null; } });
+        window.addEventListener('appinstalled', () => { installBanner.style.display = 'none'; });
+    </script>
+</body>
+</html>
